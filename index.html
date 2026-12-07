@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>APEX F1 GP | Simulador Oficial de Fórmula 1 3D</title>
+  
+  <!-- Bootstrap 5 & Fontes -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Seu arquivo CSS separado -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Canvas 3D -->
+  <div id="canvas-container"></div>
+  <div id="speed-vignette"></div>
+
+  <!-- TELA INICIAL / PADDOCK -->
+  <div id="menu-screen" class="screen-overlay">
+    <div class="container py-3 py-md-4">
+      <div class="row align-items-center justify-content-between g-3 g-lg-4">
+        
+        <!-- Esquerda: Título e Condições -->
+        <div class="col-lg-5">
+          <div class="f1-badge mb-2">
+            <span class="f1-dot"></span> TEMPORADA MUNDIAL • ULTRA REALISM
+          </div>
+          <h1 class="main-title">APEX <span class="text-danger">F1</span> GP</h1>
+          <p class="subtitle-text mb-3">
+            Simulador 3D com física de aderência, suspensão ativa, ERS regenerativo no drift e telemetria oficial.
+          </p>
+
+          <!-- Seletor de Clima / Iluminação -->
+          <div class="glass-card mb-3">
+            <div class="card-label mb-2">CONDIÇÕES DO CIRCUITO</div>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="weather" id="weather-day" value="day" checked>
+              <label class="btn btn-outline-light btn-sm py-2 fw-semibold" for="weather-day">☀️ Dia Claro</label>
+
+              <input type="radio" class="btn-check" name="weather" id="weather-sunset" value="sunset">
+              <label class="btn btn-outline-light btn-sm py-2 fw-semibold" for="weather-sunset">🌅 Golden Hour</label>
+
+              <input type="radio" class="btn-check" name="weather" id="weather-overcast" value="overcast">
+              <label class="btn btn-outline-light btn-sm py-2 fw-semibold" for="weather-overcast">☁️ Nublado GP</label>
+            </div>
+          </div>
+
+          <!-- Controles -->
+          <div class="glass-card d-none d-md-block">
+            <div class="card-label mb-2">TELEMETRIA & COMANDOS</div>
+            <div class="row g-2 small text-light-emphasis">
+              <div class="col-6"><kbd>W</kbd> / <kbd>↑</kbd> Acelerar</div>
+              <div class="col-6"><kbd>S</kbd> / <kbd>↓</kbd> Frear / Ré</div>
+              <div class="col-6"><kbd>A</kbd> <kbd>D</kbd> Direção</div>
+              <div class="col-6"><kbd>ESPAÇO</kbd> Drift (Carrega ERS)</div>
+              <div class="col-6"><kbd>SHIFT</kbd> / <kbd>E</kbd> DRS + ERS</div>
+              <div class="col-6"><kbd>C</kbd> Câmera (T-Cam / Chase)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direita: Garagem / Escolha de Equipe e Pneu -->
+        <div class="col-lg-6">
+          <div class="glass-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="card-label">ESCOLHA SUA ESCUDERIA</span>
+              <span class="badge bg-danger">3 VOLTAS • GP</span>
+            </div>
+
+            <!-- Grid de Equipes -->
+            <div class="row g-2 mb-3" id="team-selector">
+              <div class="col-6">
+                <div class="team-card active" data-team="0">
+                  <div class="team-stripe" style="background: #dc0000;"></div>
+                  <div class="fw-bold text-white">SCUDERIA ROSSA</div>
+                  <div class="small text-secondary">Velocidade Final Alta</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="team-card" data-team="1">
+                  <div class="team-stripe" style="background: #00d2be;"></div>
+                  <div class="fw-bold text-white">SILVER ARROWS</div>
+                  <div class="small text-secondary">Equilíbrio & Tração</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="team-card" data-team="2">
+                  <div class="team-stripe" style="background: #ff8000;"></div>
+                  <div class="fw-bold text-white">PAPAYA RACING</div>
+                  <div class="small text-secondary">Curvas de Alta</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="team-card" data-team="3">
+                  <div class="team-stripe" style="background: #1e41ff;"></div>
+                  <div class="fw-bold text-white">BULL RACING</div>
+                  <div class="small text-secondary">Aceleração & Drift</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composto de Pneu Pirelli -->
+            <div class="card-label mb-2">COMPOSTO DE PNEU</div>
+            <div class="row g-2 mb-4" id="tire-selector">
+              <div class="col-4">
+                <div class="tire-option active" data-tire="soft">
+                  <span class="tire-ring" style="border-color: #ff2a2a;">S</span>
+                  <div>
+                    <div class="fw-bold small text-white">MACIO</div>
+                    <div class="tiny text-secondary">+Grip / +Drift</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="tire-option" data-tire="medium">
+                  <span class="tire-ring" style="border-color: #ffd000;">M</span>
+                  <div>
+                    <div class="fw-bold small text-white">MÉDIO</div>
+                    <div class="tiny text-secondary">Balanceado</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="tire-option" data-tire="hard">
+                  <span class="tire-ring" style="border-color: #ffffff;">H</span>
+                  <div>
+                    <div class="fw-bold small text-white">DURO</div>
+                    <div class="tiny text-secondary">+Vel. Máxima</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-start-race" class="btn btn-f1-start w-100 py-3">
+              IR PARA O GRID DE LARGADA ➔
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD DE CORRIDA (TELEMETRIA F1) -->
+  <div id="hud-screen" class="d-none">
+    
+    <!-- Torre de Classificação Esquerda -->
+    <div class="f1-tower">
+      <div class="tower-header">
+        <span class="f1-logo-mini">F1</span>
+        <span>LAP <strong id="hud-lap">1</strong>/3</span>
+      </div>
+      <div id="leaderboard-list" class="tower-body"></div>
+      <div class="tower-footer">
+        <div>VOLTA ATUAL: <span id="hud-time" class="mono">00:00.000</span></div>
+        <div class="text-warning">MELHOR: <span id="hud-best" class="mono">--:--.---</span></div>
+      </div>
+    </div>
+
+    <!-- Minimapa & Câmera Topo Direito -->
+    <div class="top-right-hud">
+      <button id="btn-camera" class="btn-hud-icon mb-2" title="Trocar Câmera (C)">
+        🎥 <span id="cam-label">T-CAM</span>
+      </button>
+      <div class="minimap-box">
+        <canvas id="minimap-canvas" width="150" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Semáforo de Largada -->
+    <div id="start-lights-container" class="d-none">
+      <div class="lights-gantry">
+        <div class="light-pod"><span class="f1-bulb"></span><span class="f1-bulb"></span></div>
+        <div class="light-pod"><span class="f1-bulb"></span><span class="f1-bulb"></span></div>
+        <div class="light-pod"><span class="f1-bulb"></span><span class="f1-bulb"></span></div>
+        <div class="light-pod"><span class="f1-bulb"></span><span class="f1-bulb"></span></div>
+        <div class="light-pod"><span class="f1-bulb"></span><span class="f1-bulb"></span></div>
+      </div>
+    </div>
+
+    <!-- Aviso de Volta / Drift -->
+    <div id="race-banner" class="race-banner d-none">VOLTA FINAL!</div>
+
+    <!-- Halo Telemetry Inferior Central -->
+    <div class="f1-halo-telemetry">
+      <!-- Barra de LEDs de RPM -->
+      <div class="rpm-leds" id="rpm-leds">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="telemetry-main">
+        <!-- Marcha -->
+        <div class="gear-box">
+          <div class="tele-label">GEAR</div>
+          <div id="hud-gear" class="gear-val">N</div>
+        </div>
+
+        <!-- Velocidade -->
+        <div class="speed-box">
+          <div id="hud-speed" class="speed-val">0</div>
+          <div class="tele-label">KM/H</div>
+        </div>
+
+        <!-- DRS & ERS -->
+        <div class="ers-box">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span id="drs-indicator" class="drs-badge">DRS</span>
+            <span class="tele-label">ERS <strong id="ers-pct" class="text-white">100%</strong></span>
+          </div>
+          <div class="ers-track">
+            <div id="ers-bar" class="ers-fill" style="width: 100%;"></div>
+          </div>
+          <div id="drift-status" class="drift-tag">DRIFT = RECARGA ERS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles Mobile Touch -->
+    <div class="mobile-controls d-md-none">
+      <div class="touch-left">
+        <button id="touch-left" class="touch-btn">◀</button>
+        <button id="touch-right" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-boost" class="touch-btn btn-ers">ERS</button>
+        <button id="touch-drift" class="touch-btn btn-drift">DRIFT</button>
+        <button id="touch-brake" class="touch-btn btn-brake">FREIO</button>
+        <button id="touch-gas" class="touch-btn btn-gas">ACEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE PÓDIO / RESULTADO FINAL -->
+  <div id="finish-screen" class="screen-overlay d-none">
+    <div class="glass-card p-4 p-md-5 text-center" style="max-width: 540px; width: 92%;">
+      <div class="f1-badge mx-auto mb-2">BANDEIRA QUADRICULADA</div>
+      <h2 id="finish-title" class="main-title fs-1 mb-1">1º LUGAR!</h2>
+      <p id="finish-subtitle" class="text-secondary mb-4">Vitória dominante no Grande Prêmio</p>
+
+      <div id="podium-results" class="text-start mb-4"></div>
+
+      <div class="d-flex gap-2">
+        <button id="btn-restart" class="btn btn-f1-start flex-grow-1 py-3">CORRER NOVAMENTE</button>
+        <button id="btn-menu" class="btn btn-outline-light px-4 fw-bold">PADDOCK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js & Bootstrap JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Seu arquivo JavaScript separado -->
+  <script src="script.js"></script>
+</body>
+</html>
